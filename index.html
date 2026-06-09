@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>爱心交通城市建造师</title>
+  <style>
+    :root {
+      --ink: #24313f;
+      --muted: #607080;
+      --paper: #fffdf7;
+      --panel: rgba(255, 253, 247, 0.88);
+      --line: rgba(36, 49, 63, 0.16);
+      --sky: #9be7ff;
+      --water: #5ccdde;
+      --leaf: #54ba72;
+      --grass: #bce986;
+      --road: #626b76;
+      --rail: #374151;
+      --sun: #ffd86b;
+      --pink: #ff6f9f;
+      --coral: #ff7a66;
+      --blue: #3277e5;
+      --green: #26a66a;
+      --yellow: #ffc94d;
+      --violet: #8b6ff0;
+      --shadow: 0 26px 72px rgba(36, 49, 63, 0.2);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: #d9f8ff; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: "SF Pro Display", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.42) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.34) 1px, transparent 1px),
+        linear-gradient(180deg, #b9efff 0%, #e9ffe0 52%, #ffe7b3 100%);
+      background-size: 44px 44px, 44px 44px, auto;
+      overflow-x: hidden;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible {
+      outline: 4px solid rgba(50, 119, 229, 0.26);
+      outline-offset: 3px;
+    }
+
+    h1, h2, p { margin-top: 0; }
+
+    .app {
+      width: min(1280px, calc(100% - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 22px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(315px, 380px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stage, .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .stage {
+      min-width: 0;
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .city-badge {
+      position: relative;
+      width: 76px;
+      height: 70px;
+      flex: 0 0 auto;
+    }
+
+    .city-badge::before {
+      position: absolute;
+      left: 9px;
+      bottom: 8px;
+      width: 58px;
+      height: 46px;
+      border: 4px solid var(--ink);
+      border-radius: 8px 8px 5px 5px;
+      background:
+        linear-gradient(90deg, transparent 27%, rgba(255,255,255,.52) 27% 34%, transparent 34% 62%, rgba(255,255,255,.52) 62% 69%, transparent 69%),
+        linear-gradient(180deg, #78d9ec, #3277e5);
+      box-shadow: 0 10px 0 rgba(36, 49, 63, 0.12);
+      content: "";
+    }
+
+    .city-badge::after {
+      position: absolute;
+      left: 31px;
+      top: 3px;
+      width: 19px;
+      height: 19px;
+      background: var(--pink);
+      transform: rotate(45deg);
+      content: "";
+    }
+
+    .city-badge span,
+    .city-badge span::before {
+      position: absolute;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--pink);
+      content: "";
+    }
+
+    .city-badge span {
+      left: 22px;
+      top: 3px;
+    }
+
+    .city-badge span::before {
+      left: 9px;
+      top: -9px;
+    }
+
+    .hero p {
+      margin: 0 0 4px;
+      color: #b4235b;
+      font-size: 0.74rem;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(2.15rem, 4.6vw, 4.35rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stats article,
+    .city-map,
+    .mission,
+    .toolbox,
+    .reason-log,
+    .score-card,
+    .controls,
+    .need-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .stats article {
+      padding: 11px 12px;
+    }
+
+    .stats span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 950;
+    }
+
+    .stats strong {
+      display: block;
+      overflow: hidden;
+      font-size: clamp(1.12rem, 2.7vw, 1.72rem);
+      line-height: 1.05;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .city-map {
+      position: relative;
+      min-height: 650px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 88% 13%, rgba(255, 216, 107, 0.8) 0 48px, transparent 50px),
+        linear-gradient(180deg, var(--sky) 0 34%, #d9f9ce 34% 100%);
+    }
+
+    .skyline {
+      position: absolute;
+      inset: 0 0 auto;
+      height: 31%;
+      pointer-events: none;
+    }
+
+    .skyline span {
+      position: absolute;
+      bottom: 0;
+      width: 72px;
+      border-radius: 7px 7px 0 0;
+      background: rgba(255, 255, 255, 0.48);
+      box-shadow: inset 0 9px 0 rgba(50, 119, 229, 0.08);
+    }
+
+    .skyline span:nth-child(1) { left: 4%; height: 94px; }
+    .skyline span:nth-child(2) { left: 16%; height: 138px; width: 98px; }
+    .skyline span:nth-child(3) { right: 18%; height: 124px; }
+    .skyline span:nth-child(4) { right: 5%; height: 88px; width: 108px; }
+
+    .grid {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      top: 100px;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(64px, 1fr));
+      grid-template-rows: repeat(5, minmax(76px, 1fr));
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.32) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.32) 1px, transparent 1px),
+        rgba(255, 255, 255, 0.18);
+      background-size: 34px 34px;
+      z-index: 2;
+    }
+
+    .cell {
+      position: relative;
+      min-height: 76px;
+      border: 2px dashed rgba(36, 49, 63, 0.16);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+
+    .cell.drop-target {
+      border-color: rgba(50, 119, 229, 0.68);
+      background: rgba(255, 255, 255, 0.56);
+      transform: scale(0.98);
+    }
+
+    .cell.water {
+      border-color: rgba(92, 205, 222, 0.3);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.28), transparent),
+        var(--water);
+      pointer-events: none;
+    }
+
+    .cell.road {
+      border-color: transparent;
+      background:
+        linear-gradient(90deg, transparent 0 43%, rgba(255,255,255,.62) 43% 57%, transparent 57%),
+        var(--road);
+      pointer-events: none;
+    }
+
+    .cell.parkland {
+      border-color: rgba(84, 186, 114, 0.34);
+      background:
+        radial-gradient(circle at 24% 30%, #7bd77a 0 16px, transparent 17px),
+        radial-gradient(circle at 72% 58%, #49a966 0 18px, transparent 19px),
+        #bce986;
+    }
+
+    .residents {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .resident {
+      position: absolute;
+      width: 72px;
+      height: 68px;
+      border: 4px solid var(--ink);
+      border-radius: 8px 8px 4px 4px;
+      background:
+        linear-gradient(90deg, transparent 25%, rgba(255,255,255,.58) 25% 34%, transparent 34% 62%, rgba(255,255,255,.58) 62% 71%, transparent 71%),
+        linear-gradient(180deg, #ffd166, #ff9b55);
+      box-shadow: 0 8px 0 rgba(36, 49, 63, 0.13);
+    }
+
+    .resident::before {
+      position: absolute;
+      left: 13px;
+      top: -24px;
+      width: 38px;
+      height: 28px;
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: #e45055;
+      content: "";
+    }
+
+    .resident small {
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      width: max-content;
+      max-width: 84px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 253, 247, 0.88);
+      font-size: 0.68rem;
+      font-weight: 950;
+      transform: translateX(-50%);
+    }
+
+    .r1 { left: 8%; top: 48%; }
+    .r2 { right: 9%; top: 43%; }
+    .r3 { left: 42%; bottom: 8%; }
+
+    .building {
+      position: absolute;
+      z-index: 8;
+      width: 78px;
+      height: 78px;
+      padding: 0;
+      border: 3px solid var(--ink);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 9px 0 rgba(36, 49, 63, 0.13);
+      touch-action: none;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    .building:active,
+    .building.dragging {
+      transform: scale(1.08);
+      box-shadow: 0 14px 0 rgba(36, 49, 63, 0.11), 0 20px 34px rgba(36, 49, 63, 0.18);
+    }
+
+    .building.placed {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 72px;
+      height: 72px;
+      transform: translate(-50%, -50%);
+    }
+
+    .building.locked {
+      pointer-events: none;
+    }
+
+    .building span {
+      position: absolute;
+      left: 50%;
+      bottom: 5px;
+      width: max-content;
+      max-width: 82px;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(255, 253, 247, 0.92);
+      font-size: 0.68rem;
+      font-weight: 950;
+      line-height: 1.08;
+      transform: translateX(-50%);
+    }
+
+    .building svg {
+      position: absolute;
+      left: 50%;
+      top: 7px;
+      width: 50px;
+      height: 48px;
+      transform: translateX(-50%);
+    }
+
+    .building[data-type="rail"] { background: #e9f4ff; }
+    .building[data-type="subway"] { background: #e9fff9; }
+    .building[data-type="bus"] { background: #fff4d5; }
+    .building[data-type="hospital"] { background: #fff0f4; }
+    .building[data-type="school"] { background: #fff7d8; }
+    .building[data-type="park"] { background: #ebffd8; }
+    .building[data-type="fireworks"] { background: #f0edff; }
+
+    .connections {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .route-line {
+      stroke-linecap: round;
+      stroke-width: 9;
+      opacity: 0.72;
+      filter: drop-shadow(0 4px 0 rgba(36, 49, 63, 0.09));
+      stroke-dasharray: 13 9;
+      animation: routeFlow 900ms linear infinite;
+    }
+
+    @keyframes routeFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    .vehicle-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+    }
+
+    .vehicle {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+
+    .smooth .vehicle {
+      opacity: 1;
+      animation: cruise 4.8s ease-in-out infinite;
+    }
+
+    .vehicle.train {
+      width: 72px;
+      height: 34px;
+      border: 3px solid var(--ink);
+      border-radius: 6px 20px 6px 6px;
+      background: linear-gradient(180deg, #eef7ff, #3277e5);
+    }
+
+    .vehicle.metro {
+      width: 62px;
+      height: 30px;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      background: linear-gradient(180deg, #b5fff1, #26a66a);
+      animation-delay: 0.7s;
+    }
+
+    .vehicle.bus {
+      width: 64px;
+      height: 34px;
+      border: 3px solid var(--ink);
+      border-radius: 7px 17px 7px 7px;
+      background: linear-gradient(180deg, #ffe27a, #ff9b55);
+      animation-delay: 1.25s;
+    }
+
+    .vehicle::before {
+      position: absolute;
+      left: 10px;
+      top: 7px;
+      width: 28px;
+      height: 10px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.75);
+      content: "";
+    }
+
+    @keyframes cruise {
+      0%, 100% { transform: translate(-50%, -50%) translateX(-22px); }
+      50% { transform: translate(-50%, -50%) translateX(22px); }
+    }
+
+    .heart-lamps {
+      position: absolute;
+      left: 24px;
+      top: 22px;
+      z-index: 10;
+      display: flex;
+      gap: 7px;
+      pointer-events: none;
+    }
+
+    .lamp {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.58);
+      transform: rotate(45deg) scale(0.86);
+    }
+
+    .lamp::before,
+    .lamp::after {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .lamp::before { left: -11px; top: 0; }
+    .lamp::after { left: 0; top: -11px; }
+    .lamp.on {
+      background: var(--pink);
+      box-shadow: 0 0 0 8px rgba(255, 111, 159, 0.18), 0 0 28px rgba(255, 111, 159, 0.52);
+      animation: heartBeat 540ms ease;
+    }
+
+    @keyframes heartBeat {
+      45% { transform: rotate(45deg) scale(1.12); }
+    }
+
+    .firework-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 25%;
+      width: 18px;
+      height: 18px;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.2);
+    }
+
+    .spark.heart {
+      background: var(--pink);
+      transform: translate(-50%, -50%) rotate(45deg) scale(0.2);
+    }
+
+    .spark.heart::before,
+    .spark.heart::after {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--pink);
+      content: "";
+    }
+
+    .spark.heart::before { left: -9px; top: 0; }
+    .spark.heart::after { left: 0; top: -9px; }
+
+    .spark.star {
+      background: var(--yellow);
+      clip-path: polygon(50% 0, 62% 35%, 99% 35%, 69% 56%, 80% 93%, 50% 70%, 20% 93%, 31% 56%, 1% 35%, 38% 35%);
+    }
+
+    .spark.dot {
+      border-radius: 50%;
+      background: #78d9ec;
+    }
+
+    .celebrate .spark {
+      animation: burst 960ms ease-out var(--delay) forwards;
+    }
+
+    @keyframes burst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.18) rotate(0deg); }
+      22% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.08) rotate(220deg); }
+    }
+
+    .panel {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .mission,
+    .toolbox,
+    .reason-log,
+    .score-card,
+    .controls,
+    .need-card {
+      padding: 14px;
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 9px;
+    }
+
+    .mission-head strong {
+      font-size: 1.12rem;
+      line-height: 1.22;
+    }
+
+    .pill {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border-radius: 99px;
+      background: #ffe9f1;
+      color: #b4235b;
+      font-size: 0.76rem;
+      font-weight: 950;
+    }
+
+    .mission p,
+    .need-card p,
+    .reason-log p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-weight: 850;
+      line-height: 1.45;
+    }
+
+    .need-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .need {
+      min-height: 58px;
+      padding: 9px 10px;
+      border: 2px solid rgba(36, 49, 63, 0.1);
+      border-radius: 8px;
+      background: #fffdf7;
+      display: grid;
+      align-content: center;
+      gap: 3px;
+    }
+
+    .need span {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 950;
+    }
+
+    .need strong {
+      font-size: 0.92rem;
+      line-height: 1.12;
+    }
+
+    .need.done {
+      border-color: rgba(38, 166, 106, 0.58);
+      background: #ecfff4;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tool {
+      position: relative;
+      min-height: 82px;
+      padding: 7px;
+      border: 2px solid rgba(36, 49, 63, 0.12);
+      border-radius: 8px;
+      background: #fffdf7;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 0 rgba(36, 49, 63, 0.08);
+      transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+      touch-action: none;
+    }
+
+    .tool:hover,
+    .tool.selected {
+      border-color: rgba(255, 122, 102, 0.78);
+      background: #fff2e4;
+      transform: translateY(-2px);
+    }
+
+    .tool.used {
+      opacity: 0.52;
+    }
+
+    .tool .building {
+      position: relative;
+      left: auto;
+      top: auto;
+      pointer-events: none;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .reason-list {
+      display: grid;
+      gap: 7px;
+      min-height: 128px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .reason-list li {
+      min-height: 38px;
+      padding: 8px 9px;
+      border-radius: 8px;
+      background: #f5fbff;
+      color: #25536a;
+      font-size: 0.82rem;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .score-card {
+      display: grid;
+      gap: 10px;
+    }
+
+    .meters {
+      display: grid;
+      gap: 9px;
+    }
+
+    .meter {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 34px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 950;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 99px;
+      background: #e9eef2;
+      overflow: hidden;
+    }
+
+    .bar i {
+      display: block;
+      width: var(--value, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--yellow), var(--pink));
+      transition: width 250ms ease;
+    }
+
+    .feedback {
+      min-height: 50px;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #eef9ff;
+      color: #155e75;
+      font-weight: 950;
+      line-height: 1.35;
+    }
+
+    .feedback.good { background: #ecfff4; color: #17613e; }
+    .feedback.bad { background: #fff0f0; color: #b32828; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .controls button {
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffdf7;
+      font-weight: 950;
+    }
+
+    .controls .primary {
+      grid-column: span 2;
+      border: 0;
+      background: linear-gradient(180deg, #ffe58a, var(--yellow));
+      color: #3f2a08;
+      box-shadow: 0 10px 0 rgba(160, 116, 21, 0.18);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(16, 24, 40, 0.34);
+    }
+
+    .modal.open {
+      display: grid;
+    }
+
+    .reason-card {
+      width: min(560px, 100%);
+      padding: 20px;
+      border: 1px solid rgba(36, 49, 63, 0.18);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 30px 80px rgba(16, 24, 40, 0.28);
+    }
+
+    .reason-card > span {
+      display: block;
+      margin-bottom: 5px;
+      color: #b4235b;
+      font-size: 0.76rem;
+      font-weight: 950;
+      letter-spacing: 0.08em;
+    }
+
+    .reason-card h2 {
+      margin-bottom: 8px;
+      font-size: clamp(1.35rem, 4vw, 2rem);
+    }
+
+    .reason-card p {
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-weight: 900;
+      line-height: 1.45;
+    }
+
+    .answer-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer-grid button {
+      min-height: 52px;
+      padding: 10px 12px;
+      border: 2px solid rgba(50, 119, 229, 0.18);
+      border-radius: 8px;
+      background: #f4fbff;
+      text-align: left;
+      font-weight: 950;
+      line-height: 1.28;
+    }
+
+    .answer-grid button:hover {
+      border-color: var(--blue);
+      background: #e7f5ff;
+    }
+
+    .voice-reason {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid rgba(36, 49, 63, 0.12);
+      border-radius: 8px;
+      background: #fff7fb;
+      display: grid;
+      gap: 10px;
+    }
+
+    .voice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .voice-head strong {
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+
+    .voice-button {
+      min-height: 42px;
+      padding: 7px 11px;
+      border: 2px solid rgba(255, 111, 159, 0.28);
+      border-radius: 8px;
+      background: #fffdf7;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 950;
+    }
+
+    .voice-button i {
+      position: relative;
+      width: 18px;
+      height: 24px;
+      border: 3px solid currentColor;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .voice-button i::before {
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      width: 20px;
+      height: 11px;
+      border: 3px solid currentColor;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .voice-button i::after {
+      position: absolute;
+      left: 50%;
+      bottom: -15px;
+      width: 3px;
+      height: 8px;
+      border-radius: 99px;
+      background: currentColor;
+      content: "";
+      transform: translateX(-50%);
+    }
+
+    .voice-button.listening {
+      border-color: rgba(255, 111, 159, 0.78);
+      background: #ffe9f1;
+      color: #b4235b;
+      box-shadow: 0 0 0 7px rgba(255, 111, 159, 0.12);
+    }
+
+    .voice-reason textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 10px 11px;
+      border: 2px solid rgba(36, 49, 63, 0.12);
+      border-radius: 8px;
+      background: #fffdf7;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .voice-reason textarea:focus {
+      outline: 4px solid rgba(50, 119, 229, 0.16);
+      border-color: rgba(50, 119, 229, 0.42);
+    }
+
+    .voice-actions {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .voice-actions button {
+      min-height: 44px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #ffe58a, var(--yellow));
+      color: #3f2a08;
+      font-weight: 950;
+    }
+
+    .voice-actions span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .modal.shake .reason-card {
+      animation: shake 260ms ease;
+    }
+
+    @keyframes shake {
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    @media (max-width: 1060px) {
+      .app { grid-template-columns: 1fr; }
+      .panel { grid-template-columns: 1fr 1fr; }
+      .toolbox, .score-card, .reason-log, .controls { grid-column: span 1; }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        width: min(100% - 16px, 560px);
+        padding-top: 12px;
+      }
+
+      .stage, .panel { padding: 12px; }
+      .panel, .stats { grid-template-columns: 1fr; }
+      .city-map { min-height: 620px; }
+      .grid {
+        left: 10px;
+        right: 10px;
+        top: 92px;
+        bottom: 10px;
+        grid-template-columns: repeat(4, minmax(62px, 1fr));
+        grid-template-rows: repeat(7, minmax(66px, 1fr));
+      }
+      .cell { min-height: 66px; }
+      .tool-grid { grid-template-columns: 1fr 1fr; }
+      .building { width: 70px; height: 70px; }
+      .building.placed { width: 64px; height: 64px; }
+      .building svg { width: 44px; height: 42px; }
+      .resident { transform: scale(0.82); transform-origin: center; }
+      .r1 { left: 5%; top: 49%; }
+      .r2 { right: 4%; top: 42%; }
+      .r3 { left: 39%; bottom: 5%; }
+    }
+
+    @media (max-width: 460px) {
+      h1 { font-size: 2.08rem; }
+      .hero { align-items: flex-start; }
+      .city-badge {
+        width: 62px;
+        transform: scale(0.88);
+        transform-origin: left top;
+      }
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .city-map { min-height: 600px; }
+      .grid {
+        grid-template-columns: repeat(3, minmax(64px, 1fr));
+        grid-template-rows: repeat(10, minmax(52px, 1fr));
+      }
+      .cell { min-height: 52px; }
+      .building.placed {
+        width: 58px;
+        height: 58px;
+      }
+      .building.placed span { font-size: 0.6rem; }
+      .building.placed svg {
+        width: 38px;
+        height: 36px;
+        top: 5px;
+      }
+      .tool-grid { grid-template-columns: 1fr; }
+      .need-grid { grid-template-columns: 1fr; }
+      .meter { grid-template-columns: 64px minmax(0, 1fr) 30px; }
+      .voice-head,
+      .voice-actions { grid-template-columns: 1fr; }
+      .voice-head { align-items: stretch; }
+      .voice-button { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="爱心交通城市建造师网页游戏">
+    <section class="stage">
+      <header class="hero">
+        <div class="city-badge" aria-hidden="true"><span></span></div>
+        <div>
+          <p>HEART TRAFFIC CITY</p>
+          <h1>爱心交通城市建造师</h1>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="城市数据">
+        <article><span>关卡</span><strong id="levelText">1</strong></article>
+        <article><span>爱心灯</span><strong id="heartText">0/7</strong></article>
+        <article><span>顺畅度</span><strong id="smoothText">0%</strong></article>
+        <article><span>城市星</span><strong id="scoreText">0</strong></article>
+      </section>
+
+      <section class="city-map" id="cityMap" aria-label="爱心交通城市地图">
+        <div class="skyline" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="heart-lamps" id="heartLamps" aria-hidden="true"></div>
+        <svg class="connections" id="connections" viewBox="0 0 900 650" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="vehicle-layer" id="vehicleLayer" aria-hidden="true">
+          <div class="vehicle train"></div>
+          <div class="vehicle metro"></div>
+          <div class="vehicle bus"></div>
+        </div>
+        <div class="grid" id="grid" aria-label="城市地块"></div>
+        <div class="residents" aria-hidden="true">
+          <div class="resident r1"><small>东岸居民</small></div>
+          <div class="resident r2"><small>云朵社区</small></div>
+          <div class="resident r3"><small>花园小区</small></div>
+        </div>
+        <div class="firework-layer" id="fireworkLayer" aria-hidden="true"></div>
+      </section>
+    </section>
+
+    <aside class="panel" aria-label="建造面板">
+      <section class="mission">
+        <div class="mission-head">
+          <span class="pill" id="levelBadge">第1级</span>
+          <strong id="missionTitle">自由规划城市</strong>
+        </div>
+        <p id="missionText">先把七个重要地点放进城市，每一次选择都要说出一个理由。</p>
+      </section>
+
+      <section class="need-card" aria-label="居民需求">
+        <h2>居民需求</h2>
+        <div class="need-grid" id="needGrid"></div>
+      </section>
+
+      <section class="toolbox" aria-label="建筑库">
+        <h2>建筑库</h2>
+        <div class="tool-grid" id="toolGrid"></div>
+      </section>
+
+      <section class="score-card" aria-label="城市评分">
+        <h2>城市评分</h2>
+        <div class="meters">
+          <div class="meter"><span>方便</span><div class="bar"><i id="convenienceBar"></i></div><strong id="convenienceValue">0</strong></div>
+          <div class="meter"><span>安全</span><div class="bar"><i id="safetyBar"></i></div><strong id="safetyValue">0</strong></div>
+          <div class="meter"><span>距离</span><div class="bar"><i id="distanceBar"></i></div><strong id="distanceValue">0</strong></div>
+        </div>
+        <p class="feedback" id="feedbackText">选择一座建筑，再放到地图上。</p>
+      </section>
+
+      <section class="reason-log" aria-label="理由记录">
+        <h2>理由小本</h2>
+        <ul class="reason-list" id="reasonList"></ul>
+      </section>
+
+      <section class="controls" aria-label="游戏控制">
+        <button class="primary" id="nextLevelButton" type="button">进入第2级</button>
+        <button id="hintButton" type="button">小提示</button>
+        <button id="restartButton" type="button">重来</button>
+      </section>
+    </aside>
+  </main>
+
+  <div class="modal" id="reasonModal" aria-hidden="true">
+    <section class="reason-card" role="dialog" aria-modal="true" aria-labelledby="questionTitle">
+      <span>理由小卡片</span>
+      <h2 id="questionTitle">为什么这样放？</h2>
+      <p id="questionText">选择一个你觉得合适的理由。</p>
+      <div class="answer-grid" id="answerGrid"></div>
+      <div class="voice-reason" aria-label="自己说理由">
+        <div class="voice-head">
+          <strong>自己说理由</strong>
+          <button class="voice-button" id="voiceButton" type="button" aria-label="开始语音输入理由"><i aria-hidden="true"></i><span>开始说</span></button>
+        </div>
+        <textarea id="voiceReasonText" maxlength="90" placeholder="说出的理由会出现在这里，也可以直接输入"></textarea>
+        <div class="voice-actions">
+          <button id="useVoiceReasonButton" type="button">使用我的理由</button>
+          <span id="voiceStatus">可以说一句完整理由。</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <template id="buildingTemplate">
+    <button class="building" type="button">
+      <svg viewBox="0 0 64 58" aria-hidden="true"></svg>
+      <span></span>
+    </button>
+  </template>
+
+  <script>
+    const STORE = "heart_traffic_city_score_v1";
+    const CELL_COUNT = 30;
+    const GRID_COLUMNS = 6;
+    const REASONS = [
+      "因为大家去那里更方便",
+      "因为这里人很多",
+      "因为这样更安全",
+      "因为可以减少走路时间"
+    ];
+
+    const BUILDINGS = [
+      {
+        id: "rail",
+        name: "高铁站",
+        question: "为什么高铁站要靠近城市主路？",
+        best: 0,
+        icon: "rail"
+      },
+      {
+        id: "subway",
+        name: "地铁站",
+        question: "为什么医院附近需要地铁站？",
+        best: 3,
+        icon: "subway"
+      },
+      {
+        id: "bus",
+        name: "公交站",
+        question: "为什么公交站要放在学校旁边？",
+        best: 3,
+        icon: "bus"
+      },
+      {
+        id: "hospital",
+        name: "爱心医院",
+        question: "为什么医院要有安静又方便到达的位置？",
+        best: 2,
+        icon: "hospital"
+      },
+      {
+        id: "school",
+        name: "学校",
+        question: "为什么学校附近需要公交站或公园？",
+        best: 0,
+        icon: "school"
+      },
+      {
+        id: "park",
+        name: "公园",
+        question: "为什么公园适合放在居民和学校附近？",
+        best: 0,
+        icon: "park"
+      },
+      {
+        id: "fireworks",
+        name: "烟花广场",
+        question: "为什么烟花广场不能离居民楼太近？",
+        best: 2,
+        icon: "fireworks"
+      }
+    ];
+
+    const LEVELS = [
+      {
+        title: "自由规划城市",
+        text: "先把七个重要地点放进城市，每一次选择都要说出一个理由。",
+        needs: [
+          ["表达理由", "点亮3颗爱心灯"],
+          ["城市完整", "放下全部建筑"]
+        ]
+      },
+      {
+        title: "满足居民需求",
+        text: "让学校、医院、公园和交通站点互相照顾，居民出门会更轻松。",
+        needs: [
+          ["上学方便", "学校靠近公交站"],
+          ["看病方便", "医院靠近地铁站"],
+          ["日常休息", "公园靠近居民楼"]
+        ]
+      },
+      {
+        title: "方便、安全、距离",
+        text: "同时考虑方便、安全和距离。烟花广场要热闹，但也要离居民楼远一些。",
+        needs: [
+          ["交通联动", "三种交通连成网"],
+          ["安全距离", "烟花广场远离居民楼"],
+          ["综合平衡", "顺畅度达到80%"]
+        ]
+      }
+    ];
+
+    const ICONS = {
+      rail: `<rect x="8" y="18" width="48" height="26" rx="7" fill="#3277e5" stroke="#24313f" stroke-width="4"/><rect x="15" y="24" width="21" height="9" rx="3" fill="#e8fbff"/><path d="M12 50h40M19 44l-6 8M45 44l6 8" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`,
+      subway: `<circle cx="32" cy="29" r="23" fill="#26a66a" stroke="#24313f" stroke-width="4"/><rect x="18" y="20" width="28" height="16" rx="5" fill="#e9fff9" stroke="#24313f" stroke-width="3"/><path d="M22 45h20M25 49l-4 5M39 49l4 5" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`,
+      bus: `<rect x="8" y="19" width="48" height="26" rx="6" fill="#ffc94d" stroke="#24313f" stroke-width="4"/><rect x="15" y="24" width="14" height="9" rx="2" fill="#e8fbff"/><rect x="34" y="24" width="13" height="9" rx="2" fill="#e8fbff"/><circle cx="20" cy="47" r="5" fill="#fffdf7" stroke="#24313f" stroke-width="4"/><circle cx="45" cy="47" r="5" fill="#fffdf7" stroke="#24313f" stroke-width="4"/>`,
+      hospital: `<rect x="12" y="13" width="40" height="37" rx="6" fill="#ff9aba" stroke="#24313f" stroke-width="4"/><path d="M32 22v19M22 31h20" stroke="#fffdf7" stroke-width="7" stroke-linecap="round"/><path d="M18 50h28" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`,
+      school: `<path d="M10 24l22-15 22 15v27H10z" fill="#ffd86b" stroke="#24313f" stroke-width="4" stroke-linejoin="round"/><rect x="25" y="34" width="14" height="17" fill="#fffdf7" stroke="#24313f" stroke-width="3"/><path d="M17 26h30" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`,
+      park: `<circle cx="24" cy="25" r="13" fill="#54ba72" stroke="#24313f" stroke-width="4"/><circle cx="39" cy="21" r="11" fill="#8bd86f" stroke="#24313f" stroke-width="4"/><path d="M32 34v16M22 50h22" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`,
+      fireworks: `<rect x="14" y="34" width="36" height="16" rx="5" fill="#8b6ff0" stroke="#24313f" stroke-width="4"/><path d="M32 10v14M21 16l8 8M43 16l-8 8M19 29h26" stroke="#ff6f9f" stroke-width="4" stroke-linecap="round"/><path d="M23 50h18" stroke="#24313f" stroke-width="4" stroke-linecap="round"/>`
+    };
+
+    const dom = {
+      grid: document.querySelector("#grid"),
+      map: document.querySelector("#cityMap"),
+      toolGrid: document.querySelector("#toolGrid"),
+      reasonModal: document.querySelector("#reasonModal"),
+      questionTitle: document.querySelector("#questionTitle"),
+      questionText: document.querySelector("#questionText"),
+      answerGrid: document.querySelector("#answerGrid"),
+      voiceButton: document.querySelector("#voiceButton"),
+      voiceReasonText: document.querySelector("#voiceReasonText"),
+      useVoiceReason: document.querySelector("#useVoiceReasonButton"),
+      voiceStatus: document.querySelector("#voiceStatus"),
+      heartLamps: document.querySelector("#heartLamps"),
+      reasonList: document.querySelector("#reasonList"),
+      levelText: document.querySelector("#levelText"),
+      heartText: document.querySelector("#heartText"),
+      smoothText: document.querySelector("#smoothText"),
+      scoreText: document.querySelector("#scoreText"),
+      levelBadge: document.querySelector("#levelBadge"),
+      missionTitle: document.querySelector("#missionTitle"),
+      missionText: document.querySelector("#missionText"),
+      needGrid: document.querySelector("#needGrid"),
+      feedback: document.querySelector("#feedbackText"),
+      next: document.querySelector("#nextLevelButton"),
+      hint: document.querySelector("#hintButton"),
+      restart: document.querySelector("#restartButton"),
+      connections: document.querySelector("#connections"),
+      vehicleLayer: document.querySelector("#vehicleLayer"),
+      fireworks: document.querySelector("#fireworkLayer"),
+      convenienceBar: document.querySelector("#convenienceBar"),
+      safetyBar: document.querySelector("#safetyBar"),
+      distanceBar: document.querySelector("#distanceBar"),
+      convenienceValue: document.querySelector("#convenienceValue"),
+      safetyValue: document.querySelector("#safetyValue"),
+      distanceValue: document.querySelector("#distanceValue"),
+      template: document.querySelector("#buildingTemplate")
+    };
+
+    let level = 1;
+    let score = Number(localStorage.getItem(STORE) || 0);
+    let selectedType = "";
+    let drag = null;
+    let pending = null;
+    let city = {};
+    let log = [];
+    let reasonCount = 0;
+    let recognition = null;
+    let listening = false;
+    let micReady = false;
+    let micAccessPromise = null;
+
+    function setupGrid() {
+      const roadCells = new Set([2, 8, 14, 20, 26, 12, 13, 14, 15, 16, 17]);
+      const waterCells = new Set([4, 5, 11]);
+      const parklandCells = new Set([18, 19, 24, 25]);
+      dom.grid.innerHTML = "";
+      for (let i = 0; i < CELL_COUNT; i += 1) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.cell = String(i);
+        cell.setAttribute("aria-label", `第${i + 1}号地块`);
+        if (roadCells.has(i)) cell.classList.add("road");
+        if (waterCells.has(i)) cell.classList.add("water");
+        if (parklandCells.has(i)) cell.classList.add("parkland");
+        if (!roadCells.has(i) && !waterCells.has(i)) {
+          cell.addEventListener("click", () => placeSelected(i));
+        }
+        dom.grid.append(cell);
+      }
+    }
+
+    function setupTools() {
+      dom.toolGrid.innerHTML = "";
+      BUILDINGS.forEach((item) => {
+        const tool = document.createElement("button");
+        tool.type = "button";
+        tool.className = "tool";
+        tool.dataset.type = item.id;
+        tool.setAttribute("aria-label", item.name);
+        const tile = createBuilding(item.id);
+        tool.append(tile);
+        tool.addEventListener("click", () => selectTool(item.id));
+        tool.addEventListener("pointerdown", (event) => startDrag(event, item.id, tool));
+        dom.toolGrid.append(tool);
+      });
+    }
+
+    function createBuilding(type) {
+      const item = getBuilding(type);
+      const node = dom.template.content.firstElementChild.cloneNode(true);
+      node.dataset.type = item.id;
+      node.querySelector("svg").innerHTML = ICONS[item.icon];
+      node.querySelector("span").textContent = item.name;
+      node.addEventListener("pointerdown", (event) => startDrag(event, item.id, node));
+      return node;
+    }
+
+    function setupLamps() {
+      dom.heartLamps.innerHTML = "";
+      BUILDINGS.forEach(() => {
+        const lamp = document.createElement("i");
+        lamp.className = "lamp";
+        dom.heartLamps.append(lamp);
+      });
+    }
+
+    function setLevel(nextLevel) {
+      level = Math.max(1, Math.min(3, nextLevel));
+      const config = LEVELS[level - 1];
+      dom.levelText.textContent = level;
+      dom.levelBadge.textContent = `第${level}级`;
+      dom.missionTitle.textContent = config.title;
+      dom.missionText.textContent = config.text;
+      dom.next.textContent = level < 3 ? `进入第${level + 1}级` : "城市巡游";
+      renderNeeds();
+      updateAll();
+      say(level === 1 ? "选择一座建筑，再放到地图上。" : "这一关会检查城市关系，试着让建筑互相帮助。");
+    }
+
+    function renderNeeds() {
+      const status = evaluate();
+      dom.needGrid.innerHTML = "";
+      LEVELS[level - 1].needs.forEach((need, index) => {
+        const card = document.createElement("div");
+        card.className = "need";
+        const done = level === 1
+          ? (index === 0 ? reasonCount >= 3 : Object.keys(city).length === BUILDINGS.length)
+          : status.needFlags[index];
+        card.classList.toggle("done", Boolean(done));
+        card.innerHTML = `<span>${need[0]}</span><strong>${need[1]}</strong>`;
+        dom.needGrid.append(card);
+      });
+    }
+
+    function selectTool(type) {
+      if (city[type]) {
+        say(`${getBuilding(type).name}已经在城市里了，可以先重来再调整。`);
+        return;
+      }
+      selectedType = type;
+      document.querySelectorAll(".tool").forEach((tool) => {
+        tool.classList.toggle("selected", tool.dataset.type === type);
+      });
+      say(`已选择${getBuilding(type).name}，放到合适的地块上。`);
+    }
+
+    function startDrag(event, type, source) {
+      if (city[type]) return;
+      selectedType = type;
+      selectTool(type);
+      const ghost = createBuilding(type);
+      ghost.classList.add("dragging");
+      ghost.style.position = "fixed";
+      ghost.style.left = `${event.clientX - 39}px`;
+      ghost.style.top = `${event.clientY - 39}px`;
+      ghost.style.zIndex = "100";
+      document.body.append(ghost);
+      drag = { type, ghost, pointerId: event.pointerId };
+      source.setPointerCapture?.(event.pointerId);
+      document.addEventListener("pointermove", moveDrag);
+      document.addEventListener("pointerup", stopDrag, { once: true });
+      event.preventDefault();
+    }
+
+    function moveDrag(event) {
+      if (!drag) return;
+      drag.ghost.style.left = `${event.clientX - 39}px`;
+      drag.ghost.style.top = `${event.clientY - 39}px`;
+      markDropTarget(event.clientX, event.clientY);
+    }
+
+    function stopDrag(event) {
+      if (!drag) return;
+      const cell = cellFromPoint(event.clientX, event.clientY);
+      const type = drag.type;
+      drag.ghost.remove();
+      drag = null;
+      clearDropTargets();
+      document.removeEventListener("pointermove", moveDrag);
+      if (cell) placeBuilding(type, Number(cell.dataset.cell));
+    }
+
+    function markDropTarget(x, y) {
+      clearDropTargets();
+      const cell = cellFromPoint(x, y);
+      if (cell) cell.classList.add("drop-target");
+    }
+
+    function clearDropTargets() {
+      document.querySelectorAll(".cell.drop-target").forEach((cell) => cell.classList.remove("drop-target"));
+    }
+
+    function cellFromPoint(x, y) {
+      const element = document.elementFromPoint(x, y);
+      const cell = element?.closest?.(".cell");
+      if (!cell || cell.classList.contains("road") || cell.classList.contains("water")) return null;
+      if (cell.querySelector(".building")) return null;
+      return cell;
+    }
+
+    function placeSelected(cellIndex) {
+      if (!selectedType) {
+        say("先从建筑库选一座建筑。", "bad");
+        return;
+      }
+      placeBuilding(selectedType, cellIndex);
+    }
+
+    function placeBuilding(type, cellIndex) {
+      if (city[type]) {
+        say(`${getBuilding(type).name}已经放好了。`);
+        return;
+      }
+      const cell = dom.grid.querySelector(`[data-cell="${cellIndex}"]`);
+      if (!cell || cell.querySelector(".building") || cell.classList.contains("road") || cell.classList.contains("water")) {
+        say("这块地不能建造，换一块试试。", "bad");
+        return;
+      }
+      const node = createBuilding(type);
+      node.classList.add("placed");
+      node.setAttribute("aria-label", `${getBuilding(type).name}，已放置`);
+      cell.append(node);
+      city[type] = cellIndex;
+      selectedType = "";
+      document.querySelectorAll(".tool").forEach((tool) => {
+        tool.classList.toggle("used", Boolean(city[tool.dataset.type]));
+        tool.classList.remove("selected");
+      });
+      pending = { type, cellIndex };
+      openReason(type);
+      updateAll();
+    }
+
+    function openReason(type) {
+      const item = getBuilding(type);
+      dom.questionTitle.textContent = item.question;
+      dom.questionText.textContent = `你把${item.name}放在这里，可以选一个理由，也可以自己说出理由。`;
+      dom.answerGrid.innerHTML = "";
+      dom.voiceReasonText.value = "";
+      updateVoiceStatus();
+      warmMicrophoneAccess();
+      REASONS.forEach((reason, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = reason;
+        button.addEventListener("click", () => chooseReason(index));
+        dom.answerGrid.append(button);
+      });
+      dom.reasonModal.classList.add("open");
+      dom.reasonModal.setAttribute("aria-hidden", "false");
+    }
+
+    function chooseReason(index) {
+      if (!pending) return;
+      const item = getBuilding(pending.type);
+      const good = index === item.best || isContextReasonGood(pending.type, index);
+      acceptReason(REASONS[index], good, good ? 18 : 10);
+    }
+
+    function useVoiceReason() {
+      if (!pending) return;
+      const text = dom.voiceReasonText.value.trim().replace(/\s+/g, "");
+      if (text.length < 3) {
+        setVoiceStatus("理由再完整一点，就可以点亮爱心灯。");
+        dom.reasonModal.classList.add("shake");
+        setTimeout(() => dom.reasonModal.classList.remove("shake"), 260);
+        return;
+      }
+      const good = isSpokenReasonStrong(pending.type, text);
+      acceptReason(text, good, good ? 20 : 14);
+    }
+
+    function acceptReason(reasonText, good, earned) {
+      if (!pending) return;
+      stopListening();
+      const item = getBuilding(pending.type);
+      score += earned;
+      localStorage.setItem(STORE, String(score));
+      reasonCount += 1;
+      log.unshift(`${item.name}：${reasonText}`);
+      log = log.slice(0, 5);
+      pending = null;
+      dom.reasonModal.classList.remove("open");
+      dom.reasonModal.setAttribute("aria-hidden", "true");
+      updateAll();
+      say(good ? `理由说清楚了，${item.name}点亮了一颗爱心灯。` : `谢谢你说出自己的想法，${item.name}点亮了一颗爱心灯。`, good ? "good" : "");
+      if (Object.keys(city).length === BUILDINGS.length) {
+        maybeCelebrate();
+      }
+    }
+
+    function isContextReasonGood(type, index) {
+      if (type === "bus" && city.school !== undefined && near(type, "school", 1)) return index === 0 || index === 3;
+      if (type === "subway" && city.hospital !== undefined && near(type, "hospital", 1)) return index === 0 || index === 3;
+      if (type === "fireworks" && farFromResidents(type)) return index === 2;
+      return false;
+    }
+
+    function isSpokenReasonStrong(type, text) {
+      const value = text.replace(/[，。！？、,.!?]/g, "");
+      const hasConvenience = /方便|快|近|少走|走路|省时间|减少|到达/.test(value);
+      const hasPeople = /人多|大家|居民|学生|病人|老师|孩子|家长/.test(value);
+      const hasSafety = /安全|危险|远|吵|安静|保护|不近|不能太近/.test(value);
+      if (type === "bus") return /学校|上学|学生|孩子|家长/.test(value) && (hasConvenience || hasPeople);
+      if (type === "subway") return /医院|看病|病人|医生|急/.test(value) && (hasConvenience || hasPeople);
+      if (type === "hospital") return hasSafety || /看病|病人|救护|方便/.test(value);
+      if (type === "school") return hasConvenience || /公园|公交|学生|上学/.test(value);
+      if (type === "park") return hasPeople || /休息|玩|运动|学校|居民/.test(value);
+      if (type === "fireworks") return hasSafety || /居民|太近|烟花|广场/.test(value);
+      if (type === "rail") return hasConvenience || /城市|主路|远方|来的人/.test(value);
+      return value.length >= 6;
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        dom.voiceButton.disabled = true;
+        setVoiceStatus("这个浏览器不能直接听语音，可以输入自己的理由。");
+        return;
+      }
+      recognition = new SpeechRecognition();
+      recognition.lang = "zh-CN";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      recognition.addEventListener("start", () => {
+        listening = true;
+        dom.voiceButton.classList.add("listening");
+        dom.voiceButton.querySelector("span").textContent = "正在听";
+        setVoiceStatus("正在听你说理由。");
+      });
+      recognition.addEventListener("result", (event) => {
+        const transcript = Array.from(event.results)
+          .map((result) => result[0].transcript)
+          .join("")
+          .trim();
+        if (transcript) {
+          dom.voiceReasonText.value = transcript;
+          setVoiceStatus("听到了，可以修改后使用。");
+        }
+      });
+      recognition.addEventListener("error", (event) => {
+        const messages = {
+          "not-allowed": "麦克风没有打开，可以输入自己的理由。",
+          "no-speech": "没有听清楚，可以再说一次。",
+          "audio-capture": "没有找到麦克风，可以输入自己的理由。"
+        };
+        setVoiceStatus(messages[event.error] || "语音没有识别成功，可以再试一次。");
+      });
+      recognition.addEventListener("end", () => {
+        listening = false;
+        dom.voiceButton.classList.remove("listening");
+        dom.voiceButton.querySelector("span").textContent = dom.voiceReasonText.value.trim() ? "再说一次" : "开始说";
+      });
+      if (navigator.userAgent.includes("Electron")) {
+        warmMicrophoneAccess();
+      }
+    }
+
+    async function toggleListening() {
+      if (!recognition) {
+        setVoiceStatus("这个浏览器不能直接听语音，可以输入自己的理由。");
+        return;
+      }
+      if (listening) {
+        recognition.stop();
+        return;
+      }
+      const ready = await warmMicrophoneAccess();
+      if (!ready) return;
+      try {
+        dom.voiceReasonText.value = "";
+        recognition.start();
+      } catch {
+        setVoiceStatus("语音正在准备中，稍等一下再试。");
+      }
+    }
+
+    function stopListening() {
+      if (!recognition || !listening) return;
+      try {
+        recognition.stop();
+      } catch {
+        listening = false;
+      }
+    }
+
+    function warmMicrophoneAccess() {
+      if (micReady) return Promise.resolve(true);
+      if (micAccessPromise) return micAccessPromise;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setVoiceStatus("这个环境不能提前打开麦克风权限，可以输入自己的理由。");
+        return Promise.resolve(false);
+      }
+      setVoiceStatus("正在准备麦克风权限。");
+      micAccessPromise = navigator.mediaDevices.getUserMedia({ audio: true })
+        .then((stream) => {
+          stream.getTracks().forEach((track) => track.stop());
+          micReady = true;
+          setVoiceStatus("麦克风已准备好，后面可以直接说理由。");
+          return true;
+        })
+        .catch((error) => {
+          micAccessPromise = null;
+          const name = error?.name || "";
+          if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+            setVoiceStatus("系统没有允许麦克风，可以在系统设置里允许本应用，或直接输入理由。");
+          } else {
+            setVoiceStatus("麦克风暂时没准备好，可以再点一次或直接输入理由。");
+          }
+          return false;
+        });
+      return micAccessPromise;
+    }
+
+    function updateVoiceStatus() {
+      if (!recognition && !(window.SpeechRecognition || window.webkitSpeechRecognition)) {
+        dom.voiceButton.disabled = true;
+        setVoiceStatus("这个浏览器不能直接听语音，可以输入自己的理由。");
+        return;
+      }
+      dom.voiceButton.disabled = false;
+      dom.voiceButton.classList.remove("listening");
+      dom.voiceButton.querySelector("span").textContent = "开始说";
+      setVoiceStatus("可以说一句完整理由。");
+    }
+
+    function setVoiceStatus(text) {
+      dom.voiceStatus.textContent = text;
+    }
+
+    function updateAll() {
+      const status = evaluate();
+      dom.scoreText.textContent = score.toLocaleString("zh-CN");
+      dom.heartText.textContent = `${Math.min(reasonCount, BUILDINGS.length)}/7`;
+      dom.smoothText.textContent = `${status.smooth}%`;
+      setMeter("convenience", status.convenience);
+      setMeter("safety", status.safety);
+      setMeter("distance", status.distance);
+      renderReasons();
+      renderNeeds();
+      renderConnections();
+      updateVehicles(status);
+      document.querySelectorAll(".lamp").forEach((lamp, index) => {
+        lamp.classList.toggle("on", index < reasonCount);
+      });
+    }
+
+    function renderReasons() {
+      dom.reasonList.innerHTML = "";
+      const items = log.length ? log : ["还没有记录理由。"];
+      items.forEach((text) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        dom.reasonList.append(li);
+      });
+    }
+
+    function renderConnections() {
+      dom.connections.innerHTML = "";
+      const pairs = [
+        ["rail", "subway", "#3277e5"],
+        ["subway", "bus", "#26a66a"],
+        ["bus", "school", "#ffc94d"],
+        ["subway", "hospital", "#ff6f9f"],
+        ["park", "school", "#54ba72"],
+        ["fireworks", "rail", "#8b6ff0"]
+      ];
+      pairs.forEach(([a, b, color]) => {
+        if (city[a] === undefined || city[b] === undefined) return;
+        const p1 = cellPoint(city[a]);
+        const p2 = cellPoint(city[b]);
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", p1.x);
+        line.setAttribute("y1", p1.y);
+        line.setAttribute("x2", p2.x);
+        line.setAttribute("y2", p2.y);
+        line.setAttribute("stroke", color);
+        line.setAttribute("class", "route-line");
+        dom.connections.append(line);
+      });
+    }
+
+    function updateVehicles(status) {
+      dom.vehicleLayer.classList.toggle("smooth", status.smooth >= 78);
+      if (city.rail !== undefined) positionVehicle(".train", city.rail);
+      if (city.subway !== undefined) positionVehicle(".metro", city.subway);
+      if (city.bus !== undefined) positionVehicle(".bus", city.bus);
+    }
+
+    function positionVehicle(selector, cellIndex) {
+      const point = cellCenterPercent(cellIndex);
+      const vehicle = dom.vehicleLayer.querySelector(selector);
+      vehicle.style.setProperty("--x", `${point.x}%`);
+      vehicle.style.setProperty("--y", `${point.y}%`);
+    }
+
+    function setMeter(id, value) {
+      dom[`${id}Bar`].style.setProperty("--value", `${value}%`);
+      dom[`${id}Value`].textContent = value;
+    }
+
+    function evaluate() {
+      const placed = Object.keys(city).length;
+      const hasAllTraffic = ["rail", "subway", "bus"].every((type) => city[type] !== undefined);
+      const schoolBus = near("school", "bus", 1);
+      const hospitalMetro = near("hospital", "subway", 1);
+      const parkResident = city.park !== undefined && distanceToNearestResident(city.park) <= 2.25;
+      const fireworksSafe = city.fireworks !== undefined && farFromResidents("fireworks");
+      const trafficNetwork = hasAllTraffic && (near("rail", "subway", 2) || near("subway", "bus", 2));
+
+      let convenience = Math.round((placed / BUILDINGS.length) * 34);
+      if (schoolBus) convenience += 22;
+      if (hospitalMetro) convenience += 22;
+      if (trafficNetwork) convenience += 22;
+
+      let safety = Math.round((placed / BUILDINGS.length) * 28);
+      if (fireworksSafe) safety += 36;
+      if (city.hospital !== undefined && !near("hospital", "fireworks", 1)) safety += 18;
+      if (city.school !== undefined && !near("school", "fireworks", 1)) safety += 18;
+
+      let distance = Math.round((placed / BUILDINGS.length) * 26);
+      if (schoolBus) distance += 24;
+      if (hospitalMetro) distance += 24;
+      if (parkResident) distance += 16;
+      if (trafficNetwork) distance += 10;
+
+      convenience = clamp(convenience);
+      safety = clamp(safety);
+      distance = clamp(distance);
+      const smooth = Math.round((convenience + safety + distance) / 3);
+
+      return {
+        convenience,
+        safety,
+        distance,
+        smooth,
+        needFlags: level === 2
+          ? [schoolBus, hospitalMetro, parkResident]
+          : [trafficNetwork, fireworksSafe, smooth >= 80]
+      };
+    }
+
+    function maybeCelebrate() {
+      const status = evaluate();
+      if (level === 1 || status.smooth >= 78) {
+        launchFireworks();
+        say(status.smooth >= 78 ? "交通顺畅！高铁进站、地铁穿城、公交靠站，夜空开出爱心烟花。" : "城市建好了！进入下一关，让居民需求也被照顾到。", "good");
+      } else {
+        say("城市已经完整了，但交通还可以更顺：看看学校、医院和烟花广场的位置。");
+      }
+    }
+
+    function launchFireworks() {
+      dom.fireworks.innerHTML = "";
+      const shapes = ["heart", "star", "dot"];
+      for (let i = 0; i < 38; i += 1) {
+        const spark = document.createElement("span");
+        const angle = (Math.PI * 2 * i) / 38;
+        const dist = 58 + Math.random() * 138;
+        spark.className = `spark ${shapes[i % shapes.length]}`;
+        spark.style.left = `${34 + Math.random() * 38}%`;
+        spark.style.top = `${18 + Math.random() * 17}%`;
+        spark.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        spark.style.setProperty("--dy", `${Math.sin(angle) * dist}px`);
+        spark.style.setProperty("--delay", `${Math.random() * 160}ms`);
+        dom.fireworks.append(spark);
+      }
+      dom.fireworks.classList.remove("celebrate");
+      void dom.fireworks.offsetWidth;
+      dom.fireworks.classList.add("celebrate");
+    }
+
+    function nextLevel() {
+      const status = evaluate();
+      if (level < 3) {
+        setLevel(level + 1);
+        return;
+      }
+      if (status.smooth < 80) {
+        say("第3级需要顺畅度达到80%，再调整一次城市布局吧。", "bad");
+        return;
+      }
+      score += 60;
+      localStorage.setItem(STORE, String(score));
+      updateAll();
+      launchFireworks();
+      say("城市巡游开始！孩子完成了方便、安全、距离的综合权衡。", "good");
+    }
+
+    function hint() {
+      const status = evaluate();
+      if (city.school !== undefined && !near("school", "bus", 1)) {
+        say("学校旁边有公交站，孩子上学和放学会少走路。");
+      } else if (city.hospital !== undefined && !near("hospital", "subway", 1)) {
+        say("医院旁边有地铁站，远处的人也能更快到达。");
+      } else if (city.fireworks !== undefined && !farFromResidents("fireworks")) {
+        say("烟花广场很热闹，离居民楼远一点会更安全。");
+      } else if (status.smooth < 80) {
+        say("把高铁站、地铁站、公交站连成一串，城市交通会更顺。");
+      } else {
+        say("现在的城市已经很有条理，可以让它巡游庆祝。", "good");
+      }
+    }
+
+    function restart() {
+      city = {};
+      log = [];
+      reasonCount = 0;
+      pending = null;
+      selectedType = "";
+      setupGrid();
+      setupTools();
+      setLevel(1);
+      dom.reasonModal.classList.remove("open");
+      dom.reasonModal.setAttribute("aria-hidden", "true");
+      say("城市已清空，重新规划一次。");
+    }
+
+    function near(a, b, maxDistance) {
+      if (city[a] === undefined || city[b] === undefined) return false;
+      return gridDistance(city[a], city[b]) <= maxDistance;
+    }
+
+    function farFromResidents(type) {
+      if (city[type] === undefined) return false;
+      return distanceToNearestResident(city[type]) >= 2.5;
+    }
+
+    function distanceToNearestResident(cellIndex) {
+      const residents = [7, 16, 27];
+      return Math.min(...residents.map((residentCell) => gridDistance(cellIndex, residentCell)));
+    }
+
+    function gridDistance(a, b) {
+      const ax = a % GRID_COLUMNS;
+      const ay = Math.floor(a / GRID_COLUMNS);
+      const bx = b % GRID_COLUMNS;
+      const by = Math.floor(b / GRID_COLUMNS);
+      return Math.hypot(ax - bx, ay - by);
+    }
+
+    function cellCenter(cellIndex) {
+      const col = cellIndex % GRID_COLUMNS;
+      const row = Math.floor(cellIndex / GRID_COLUMNS);
+      return {
+        x: ((col + 0.5) / GRID_COLUMNS) * 900,
+        y: ((row + 0.5) / 5) * 650
+      };
+    }
+
+    function cellPoint(cellIndex) {
+      const cell = dom.grid.querySelector(`[data-cell="${cellIndex}"]`);
+      if (!cell) return cellCenter(cellIndex);
+      const mapRect = dom.map.getBoundingClientRect();
+      const rect = cell.getBoundingClientRect();
+      return {
+        x: ((rect.left + rect.width / 2 - mapRect.left) / mapRect.width) * 900,
+        y: ((rect.top + rect.height / 2 - mapRect.top) / mapRect.height) * 650
+      };
+    }
+
+    function cellCenterPercent(cellIndex) {
+      const cell = dom.grid.querySelector(`[data-cell="${cellIndex}"]`);
+      if (!cell) {
+        const col = cellIndex % GRID_COLUMNS;
+        const row = Math.floor(cellIndex / GRID_COLUMNS);
+        return {
+          x: ((col + 0.5) / GRID_COLUMNS) * 100,
+          y: 15 + ((row + 0.5) / 5) * 78
+        };
+      }
+      const mapRect = dom.map.getBoundingClientRect();
+      const rect = cell.getBoundingClientRect();
+      return {
+        x: ((rect.left + rect.width / 2 - mapRect.left) / mapRect.width) * 100,
+        y: ((rect.top + rect.height / 2 - mapRect.top) / mapRect.height) * 100
+      };
+    }
+
+    function getBuilding(type) {
+      return BUILDINGS.find((item) => item.id === type);
+    }
+
+    function clamp(value) {
+      return Math.max(0, Math.min(100, value));
+    }
+
+    function say(text, tone = "") {
+      dom.feedback.textContent = text;
+      dom.feedback.classList.toggle("good", tone === "good");
+      dom.feedback.classList.toggle("bad", tone === "bad");
+    }
+
+    dom.next.addEventListener("click", nextLevel);
+    dom.hint.addEventListener("click", hint);
+    dom.restart.addEventListener("click", restart);
+    dom.voiceButton.addEventListener("click", toggleListening);
+    dom.useVoiceReason.addEventListener("click", useVoiceReason);
+    window.addEventListener("resize", () => {
+      renderConnections();
+      updateVehicles(evaluate());
+    });
+    dom.reasonModal.addEventListener("click", (event) => {
+      if (event.target === dom.reasonModal) {
+        dom.reasonModal.classList.add("shake");
+        setTimeout(() => dom.reasonModal.classList.remove("shake"), 260);
+      }
+    });
+
+    setupSpeechRecognition();
+    setupGrid();
+    setupTools();
+    setupLamps();
+    setLevel(1);
+  </script>
+</body>
+</html>
